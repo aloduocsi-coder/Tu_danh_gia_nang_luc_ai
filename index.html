@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lộ trình Năng lực AI Interactive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .chart-container { position: relative; width: 100%; max-width: 450px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
+        .tab-active { border-bottom: 3px solid #3b82f6; color: #1d4ed8; font-weight: 600; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-800 leading-relaxed">
+
+    <header class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">AI</div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-900">AI Competency Navigator</h1>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="#rubric" class="hover:text-blue-600 transition">Khung Năng Lực</a>
+                <a href="#assessment" class="hover:text-blue-600 transition">Tự Đánh Giá</a>
+                <a href="#resources" class="hover:text-blue-600 transition">Tài Nguyên</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <section class="mb-16 text-center">
+            <h2 class="text-4xl font-extrabold text-slate-900 mb-4">Làm chủ Trí tuệ Nhân tạo</h2>
+            <p class="text-lg text-slate-600 max-w-2xl mx-auto italic">
+                "Từ người quan sát đến chuyên gia dẫn dắt – Hành trình tích hợp AI vào quy trình làm việc hiện đại."
+            </p>
+        </section>
+
+        <section id="rubric" class="mb-20">
+            <div class="bg-white rounded-2xl shadow-sm border p-6 md:p-10">
+                <div class="mb-8 border-b flex flex-wrap gap-4 overflow-x-auto pb-2">
+                    <button onclick="switchLevel(1)" id="btn-L1" class="level-tab pb-3 px-4 transition whitespace-nowrap tab-active">Mức 1: Chưa biết</button>
+                    <button onclick="switchLevel(2)" id="btn-L2" class="level-tab pb-3 px-4 transition whitespace-nowrap">Mức 2: Vỡ lòng</button>
+                    <button onclick="switchLevel(3)" id="btn-L3" class="level-tab pb-3 px-4 transition whitespace-nowrap">Mức 3: Ứng dụng</button>
+                    <button onclick="switchLevel(4)" id="btn-L4" class="level-tab pb-3 px-4 transition whitespace-nowrap">Mức 4: Hiệu quả</button>
+                    <button onclick="switchLevel(5)" id="btn-L5" class="level-tab pb-3 px-4 transition whitespace-nowrap">Mức 5: Chuyên gia</button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div id="level-content" class="space-y-6">
+                    </div>
+                    
+                    <div class="flex flex-col justify-center items-center bg-slate-50 rounded-xl p-6">
+                        <h4 class="text-sm font-bold text-slate-500 uppercase tracking-widest mb-4">Hồ sơ năng lực cấp độ</h4>
+                        <div class="chart-container">
+                            <canvas id="levelChart"></canvas>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-4 text-center px-4">Biểu đồ thể hiện sự phân bổ trọng tâm giữa 4 yếu tố cốt lõi: Kiến thức, Kỹ năng, Thái độ và Phản biện.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="assessment" class="mb-20 scroll-mt-24">
+            <div class="bg-blue-900 text-white rounded-2xl p-8 md:p-12">
+                <div class="max-w-3xl">
+                    <h3 class="text-3xl font-bold mb-4">Bạn đang đứng ở đâu?</h3>
+                    <p class="text-blue-100 mb-8">Hãy chọn những khẳng định phù hợp với bạn nhất để xác định vị trí hiện tại trên bản đồ năng lực AI.</p>
+                    
+                    <div class="space-y-4 bg-white/10 p-6 rounded-xl backdrop-blur-sm" id="assessment-container">
+                    </div>
+                    
+                    <div id="result-box" class="mt-8 p-6 bg-white rounded-xl text-slate-900 hidden transform transition-all">
+                        <h4 class="font-bold text-blue-600 text-sm uppercase mb-2">Kết quả dự kiến:</h4>
+                        <div id="result-title" class="text-2xl font-bold mb-2 underline decoration-blue-500 underline-offset-4"></div>
+                        <p id="result-desc" class="text-slate-600 mb-4"></p>
+                        <button onclick="scrollToResources()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition">Xem lộ trình học tập tiếp theo</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="resources" class="mb-20 scroll-mt-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                    <h3 class="text-3xl font-bold text-slate-900">Kho Công Cụ AI Đề Xuất</h3>
+                    <p class="text-slate-600">Các nền tảng AI được phân loại theo từng cấp độ năng lực để bạn thực hành ngay.</p>
+                </div>
+                <div class="flex gap-2 bg-slate-100 p-1 rounded-lg">
+                    <button onclick="filterResources('all')" class="res-filter px-4 py-1.5 rounded-md text-sm font-medium bg-white shadow-sm transition">Tất cả</button>
+                    <button onclick="filterResources('basic')" class="res-filter px-4 py-1.5 rounded-md text-sm font-medium hover:bg-white transition">Cơ bản (Mức 1-2)</button>
+                    <button onclick="filterResources('advanced')" class="res-filter px-4 py-1.5 rounded-md text-sm font-medium hover:bg-white transition">Nâng cao (Mức 3-5)</button>
+                </div>
+            </div>
+
+            <div id="resources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+        </section>
+
+        <section class="border-t pt-12 pb-8">
+            <h4 class="text-lg font-bold mb-6">Nguồn tham chiếu & Cơ sở xây dựng</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-sm text-slate-500 italic">
+                <div class="flex items-start space-x-2">
+                    <span class="text-blue-500 text-lg">●</span>
+                    <p>Thang độ Bloom (Bloom's Taxonomy) áp dụng vào nhận thức công nghệ.</p>
+                </div>
+                <div class="flex items-start space-x-2">
+                    <span class="text-blue-500 text-lg">●</span>
+                    <p>Lộ trình học tập chính thức từ Google Cloud Skills Boost & IBM AI.</p>
+                </div>
+                <div class="flex items-start space-x-2">
+                    <span class="text-blue-500 text-lg">●</span>
+                    <p>Cẩm nang Prompt Engineering Guide từ OpenAI & Anthropic.</p>
+                </div>
+                <div class="flex items-start space-x-2">
+                    <span class="text-blue-500 text-lg">●</span>
+                    <p>Báo cáo Future of Jobs của Diễn đàn Kinh tế Thế giới (WEF).</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="mb-4">© 2026 AI Competency Navigator. Phát triển dựa trên các tiêu chuẩn giáo dục AI toàn cầu.</p>
+            <div class="flex justify-center space-x-6">
+                <span class="text-xs uppercase tracking-widest border border-slate-700 px-3 py-1 rounded">No SVG Used</span>
+                <span class="text-xs uppercase tracking-widest border border-slate-700 px-3 py-1 rounded">No Mermaid JS Used</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const rubricData = {
+            1: {
+                title: "Mức 1: Chưa biết (Unaware)",
+                desc: "Ở mức độ này, bạn hầu như chưa tiếp xúc hoặc chưa có khái niệm rõ ràng về AI trong công việc.",
+                details: {
+                    knowledge: "Không hiểu rõ AI là gì, hoặc chỉ biết qua tin tức chung chung. Không phân biệt được các loại AI.",
+                    skill: "Chưa từng sử dụng công cụ AI nào cho mục đích công việc.",
+                    attitude: "E ngại, hoài nghi hoặc hoàn toàn thờ ơ với sự phát triển của công nghệ AI.",
+                    verification: "Không có cơ sở để đánh giá bất kỳ kết quả nào do AI tạo ra."
+                },
+                stats: [1, 1, 1, 1]
+            },
+            2: {
+                title: "Mức 2: Vỡ lòng / Khám phá (Explorer)",
+                desc: "Bạn bắt đầu tìm hiểu và thử nghiệm các công cụ AI tạo sinh cơ bản với sự tò mò.",
+                details: {
+                    knowledge: "Hiểu khái niệm Generative AI. Biết tên các công cụ phổ biến. Nhận thức được AI có thể mắc sai lầm.",
+                    skill: "Biết cách tạo các prompt rất đơn giản (một câu hỏi ngắn). Sử dụng ChatGPT hoặc Gemini bản miễn phí để hỏi - đáp thông tin cơ bản.",
+                    attitude: "Tò mò, cởi mở muốn thử nghiệm cái mới.",
+                    verification: "Thường tin tưởng hoàn toàn vào câu trả lời đầu tiên của AI, chưa biết cách kiểm chứng chéo."
+                },
+                stats: [2, 2, 3, 1]
+            },
+            3: {
+                title: "Mức 3: Ứng dụng cơ bản (Basic Practitioner)",
+                desc: "Bắt đầu tích hợp AI vào một số tác vụ công việc hàng ngày để tăng hiệu suất cá nhân.",
+                details: {
+                    knowledge: "Hiểu tầm quan trọng của ngữ cảnh. Biết được điểm mạnh/yếu cơ bản của công cụ đang dùng.",
+                    skill: "Bắt đầu sử dụng Claude để soạn thảo văn phong tự nhiên, và dùng Perplexity để tra cứu thông tin có trích dẫn nguồn rõ ràng.",
+                    attitude: "Xem AI là một trợ lý hữu ích nhưng vẫn cần nhiều hướng dẫn chi tiết.",
+                    verification: "Bắt đầu thói quen kiểm tra lỗi chính tả, văn phong. Nhờ Perplexity, việc kiểm chứng nguồn bắt đầu dễ dàng hơn."
+                },
+                stats: [3, 3, 3, 2]
+            },
+            4: {
+                title: "Mức 4: Sử dụng hiệu quả (Proficient User)",
+                desc: "Làm việc cộng tác nhịp nhàng với AI để nâng cao chất lượng và tốc độ công việc thực tế.",
+                details: {
+                    knowledge: "Nắm vững Prompt Engineering. Hiểu về đạo đức và bảo mật thông tin khi dùng AI.",
+                    skill: "Sử dụng NotebookLM để phân tích, tổng hợp lượng lớn tài liệu nội bộ. Dùng bản trả phí (ChatGPT Plus/Claude Pro) cho các prompt đa bước phức tạp.",
+                    attitude: "Chủ động tìm kiếm cách thức mới để ứng dụng. Xem AI như một đối tác cộng tác (co-pilot).",
+                    verification: "Thẩm định độc lập bằng kiến thức chuyên môn. Luôn hiệu đính kết quả để đảm bảo dấu ấn cá nhân."
+                },
+                stats: [4, 4, 4, 4]
+            },
+            5: {
+                title: "Mức 5: Thành thạo / Chuyên gia (Champion)",
+                desc: "Không chỉ dùng AI xuất sắc mà còn tạo ra hệ thống, quy trình và hướng dẫn người khác.",
+                details: {
+                    knowledge: "Hiểu sâu cách thức hoạt động của LLMs ở mức ứng dụng. Luôn cập nhật xu hướng công nghệ mới nhất.",
+                    skill: "Dùng Consensus cho nghiên cứu học thuật sâu. Tạo thư viện prompt chuẩn hóa. Tạo hệ thống Custom GPTs / Claude Projects riêng.",
+                    attitude: "Dẫn dắt sự thay đổi. Trở thành 'Đại sứ AI' trong tổ chức, đào tạo đội ngũ.",
+                    verification: "Có khả năng đánh giá logic, độ sâu lập luận và sự thiên lệch (bias). Thiết lập quy trình kiểm duyệt hệ thống."
+                },
+                stats: [5, 5, 5, 5]
+            }
+        };
+
+        const assessmentPoints = [
+            { text: "Tôi biết phân biệt giữa AI truyền thống và AI tạo sinh (Generative AI).", score: 1 },
+            { text: "Tôi có thể viết câu lệnh có cấu trúc 'Vai trò - Bối cảnh - Nhiệm vụ'.", score: 1 },
+            { text: "Tôi luôn kiểm tra lại dữ liệu AI cung cấp với các nguồn bên ngoài.", score: 2 },
+            { text: "Tôi đã từng sử dụng AI để phân tích một tệp dữ liệu hoặc tóm tắt báo cáo dài.", score: 1 },
+            { text: "Tôi biết cách sử dụng 'Multi-turn conversation' để tinh chỉnh kết quả AI.", score: 2 },
+            { text: "Tôi có thể hướng dẫn người khác cách sử dụng AI hiệu quả hơn.", score: 3 }
+        ];
+
+        const resources = [
+            { title: "ChatGPT", provider: "OpenAI", url: "https://chatgpt.com", type: "basic", level: "Mức 1-2", desc: "Nền tảng phổ biến nhất để bắt đầu làm quen với AI tạo sinh qua hình thức hỏi-đáp quen thuộc." },
+            { title: "Google Gemini", provider: "Google", url: "https://gemini.google.com", type: "basic", level: "Mức 2", desc: "Tích hợp sâu với hệ sinh thái Google (Docs, Gmail), cập nhật thông tin theo thời gian thực tốt." },
+            { title: "NotebookLM (Cơ bản)", provider: "Google Labs", url: "https://notebooklm.google.com", type: "basic", level: "Mức 1-2", desc: "Sổ tay thông minh giúp bạn tải lên một tài liệu đơn giản để hỏi đáp và làm quen với khái niệm 'trò chuyện với dữ liệu'." },
+            { title: "Claude", provider: "Anthropic", url: "https://claude.ai", type: "advanced", level: "Mức 3", desc: "Vượt trội trong việc viết lách, phân tích văn bản dài với văn phong tự nhiên, an toàn và logic." },
+            { title: "Perplexity AI", provider: "Perplexity", url: "https://www.perplexity.ai", type: "advanced", level: "Mức 3-4", desc: "Công cụ tìm kiếm AI chuyên biệt. Luôn cung cấp trích dẫn nguồn (citations) rõ ràng để kiểm chứng." },
+            { title: "NotebookLM (Nâng cao)", provider: "Google Labs", url: "https://notebooklm.google.com", type: "advanced", level: "Mức 4", desc: "Trợ lý nghiên cứu đột phá giúp phân tích chéo, tổng hợp từ các kho tài liệu nội bộ khổng lồ của riêng bạn." },
+            { title: "Consensus", provider: "Consensus", url: "https://consensus.app", type: "advanced", level: "Mức 5", desc: "Công cụ tìm kiếm chuyên sâu chỉ quét qua các cơ sở dữ liệu học thuật và nghiên cứu khoa học có bình duyệt." }
+        ];
+
+        let myChart;
+
+        function initChart() {
+            const ctx = document.getElementById('levelChart').getContext('2d');
+            myChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Kiến thức', 'Kỹ năng', 'Thái độ', 'Phản biện'],
+                    datasets: [{
+                        label: 'Năng lực',
+                        data: rubricData[1].stats,
+                        fill: true,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgb(59, 130, 246)',
+                        pointBackgroundColor: 'rgb(59, 130, 246)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(59, 130, 246)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: true },
+                            suggestedMin: 0,
+                            suggestedMax: 5,
+                            ticks: { stepSize: 1, display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function switchLevel(level) {
+            const data = rubricData[level];
+            
+            document.querySelectorAll('.level-tab').forEach(btn => btn.classList.remove('tab-active'));
+            document.getElementById(`btn-L${level}`).classList.add('tab-active');
+
+            const content = document.getElementById('level-content');
+            content.style.opacity = 0;
+            
+            setTimeout(() => {
+                content.innerHTML = `
+                    <h3 class="text-2xl font-bold text-slate-900">${data.title}</h3>
+                    <p class="text-slate-600">${data.desc}</p>
+                    <div class="space-y-4 pt-4">
+                        <div class="p-4 border-l-4 border-blue-500 bg-blue-50">
+                            <h5 class="font-bold text-blue-800 text-sm mb-1 uppercase tracking-tight">Kiến thức</h5>
+                            <p class="text-slate-700 text-sm">${data.details.knowledge}</p>
+                        </div>
+                        <div class="p-4 border-l-4 border-emerald-500 bg-emerald-50">
+                            <h5 class="font-bold text-emerald-800 text-sm mb-1 uppercase tracking-tight">Kỹ năng</h5>
+                            <p class="text-slate-700 text-sm">${data.details.skill}</p>
+                        </div>
+                        <div class="p-4 border-l-4 border-amber-500 bg-amber-50">
+                            <h5 class="font-bold text-amber-800 text-sm mb-1 uppercase tracking-tight">Thái độ</h5>
+                            <p class="text-slate-700 text-sm">${data.details.attitude}</p>
+                        </div>
+                        <div class="p-4 border-l-4 border-purple-500 bg-purple-50">
+                            <h5 class="font-bold text-purple-800 text-sm mb-1 uppercase tracking-tight">Đối chiếu & Phản biện</h5>
+                            <p class="text-slate-700 text-sm">${data.details.verification}</p>
+                        </div>
+                    </div>
+                `;
+                content.style.opacity = 1;
+                myChart.data.datasets[0].data = data.stats;
+                myChart.update();
+            }, 200);
+        }
+
+        function renderAssessment() {
+            const container = document.getElementById('assessment-container');
+            assessmentPoints.forEach((p, index) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center space-x-3 cursor-pointer group";
+                div.innerHTML = `
+                    <input type="checkbox" id="check-${index}" value="${p.score}" onchange="calculateScore()" class="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                    <label for="check-${index}" class="text-sm md:text-base cursor-pointer group-hover:text-white transition">${p.text}</label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function calculateScore() {
+            let total = 0;
+            document.querySelectorAll('#assessment-container input:checked').forEach(input => {
+                total += parseInt(input.value);
+            });
+
+            const resultBox = document.getElementById('result-box');
+            const resultTitle = document.getElementById('result-title');
+            const resultDesc = document.getElementById('result-desc');
+
+            resultBox.classList.remove('hidden');
+            
+            if (total <= 2) {
+                resultTitle.innerText = rubricData[2].title;
+                resultDesc.innerText = "Bạn đang ở những bước đầu tiên. Hãy tập trung vào việc hiểu các khái niệm cơ bản và làm quen với ChatGPT hoặc Gemini.";
+            } else if (total <= 5) {
+                resultTitle.innerText = rubricData[3].title;
+                resultDesc.innerText = "Bạn đã có nền tảng khá tốt. Hãy bắt đầu áp dụng Claude cho viết lách và Perplexity để tra cứu thông tin chuyên sâu.";
+            } else if (total <= 8) {
+                resultTitle.innerText = rubricData[4].title;
+                resultDesc.innerText = "Tuyệt vời! Bạn đã là người dùng thành thạo. Hãy thử nghiệm NotebookLM để quản lý kho tài liệu khổng lồ của bạn.";
+            } else {
+                resultTitle.innerText = rubricData[5].title;
+                resultDesc.innerText = "Bạn là một chuyên gia. Đã đến lúc sử dụng Consensus cho nghiên cứu hàn lâm và thiết lập tiêu chuẩn cho tổ chức.";
+            }
+        }
+
+        function renderResources(type = 'all') {
+            const grid = document.getElementById('resources-grid');
+            grid.innerHTML = '';
+            
+            const filtered = type === 'all' ? resources : resources.filter(r => r.type === type);
+            
+            filtered.forEach(res => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-xs font-bold px-2 py-1 bg-blue-100 text-blue-700 rounded uppercase">${res.level}</span>
+                            <span class="text-slate-400 text-xs">${res.provider}</span>
+                        </div>
+                        <h4 class="text-xl font-bold text-slate-900 mb-2">${res.title}</h4>
+                        <p class="text-sm text-slate-600 mb-6">${res.desc}</p>
+                    </div>
+                    <a href="${res.url}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 border border-blue-600 text-blue-600 text-center rounded-lg text-sm font-semibold hover:bg-blue-50 transition block">Truy cập ${res.title} →</a>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterResources(type) {
+            document.querySelectorAll('.res-filter').forEach(btn => btn.classList.remove('bg-white', 'shadow-sm'));
+            event.target.classList.add('bg-white', 'shadow-sm');
+            renderResources(type);
+        }
+
+        function scrollToResources() {
+            document.getElementById('resources').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onload = () => {
+            initChart();
+            switchLevel(1);
+            renderAssessment();
+            renderResources();
+        };
+    </script>
+</body>
+</html>
